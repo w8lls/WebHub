@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.svvagga.webhub.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "TitleBrowserMixin",
+    "ThirdPadMixin",
+    "PadArmMixin",
+    "PadDropMixin",
+    "MouseHandlerMixin",
+    "OverlayMixin",
+    "BlockEntitySetLevelMixin",
+    "LevelRemoveBlockEntityMixin",
+    "LevelChunkUnloadMixin",
+    "CrosshairMixin",
+    "CameraMixin",
+    "CameraAccessor",
+    "MinePadHandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,84 @@
+/*
+ * Copyright (C) 2018 BARBOTIN Nicolas
+ */
+
+package dev.svvagga.webhub.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import dev.svvagga.webhub.core.ScreenRights;
+import dev.svvagga.webhub.data.KeyboardData;
+import dev.svvagga.webhub.registry.TileRegistry;
+import dev.svvagga.webhub.utilities.serialization.Util;
+
+public class KeyboardBlockEntity extends AbstractPeripheralBlockEntity {
+    private static final String RANDOM_CHARS = "AZERTYUIOPQSDFGHJKLMWXCVBNazertyuiopqsdfghjklmwxcvbn0123456789"; //Yes I have an AZERTY keyboard, u care?
+
+    public KeyboardBlockEntity(BlockPos arg2, BlockState arg3) {
+        super(TileRegistry.KEYBOARD.get(), arg2, arg3);
+    }
+
+    @Override
+    public InteractionResult onRightClick(Player player, InteractionHand hand) {
+        if(level.isClientSide())
+            return InteractionResult.SUCCESS;
+
+        if(!isScreenChunkLoaded()) {
+            Util.toast(player, "chunkUnloaded");
+            return InteractionResult.SUCCESS;
+        }
+
+        ScreenBlockEntity tes = getConnectedScreen();
+        if(tes == null) {
+            Util.toast(player, "notLinked");
+            return InteractionResult.SUCCESS;
+        }
+
+        ScreenData scr = tes.getScreen(screenSide);
+        if((scr.rightsFor(player) & ScreenRights.INTERACT) == 0) {
+            Util.toast(player, "restrictions");
+            return InteractionResult.SUCCESS;
+        }
+
+        // beta-18: hard limit - only ONE player may use the keyboard of a
+        // screen side. The slot auto-expires (disconnect/death/range), so
+        // this only ever blocks a LIVE second user.
+        Player kbu = tes.getKeyboardUser(scr);
+        if(kbu != null && kbu != player) {
+            Util.toast(player, "kbBusy", kbu.getName().getString());
+            return InteractionResult.SUCCESS;
+        }
+
+        tes.setKeyboardUser(scr, player);
+
+        (new KeyboardData(tes, screenSide, getBlockPos())).sendTo((ServerPlayer) player);
+        return InteractionResult.SUCCESS;
+    }
+
+    public void simulateCat(Entity ent) {
+        if(!isScreenChunkLoaded())
+            return;
+        
+        ScreenBlockEntity tes = getConnectedScreen();
+
+        if(tes != null) {
+            ScreenData scr = tes.getScreen(screenSide);
+            boolean ok;
+
+            if(ent instanceof Player)
+                ok = (scr.rightsFor((Player) ent) & ScreenRights.INTERACT) != 0;
+            else
+                ok = (scr.otherRights & ScreenRights.INTERACT) != 0;
+
+            if(ok) {
+                char rnd = RANDOM_CHARS.charAt((int) (Math.random() * ((double) RANDOM_CHARS.length())));
+                tes.type(screenSide, "t" + rnd, getBlockPos());
+            }
+        }
+    }
+}

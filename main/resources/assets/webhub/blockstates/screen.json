@@ -1,0 +1,7 @@
+{
+	"variants": {
+		"": {
+			"model": "webhub:block/screen"
+		}
+	}
+}

@@ -1,0 +1,28 @@
+accessWidener   v1      official
+
+
+# AABB was mutable through a Forge access transformer
+accessible field net/minecraft/world/phys/AABB minX D
+mutable   field net/minecraft/world/phys/AABB minX D
+accessible field net/minecraft/world/phys/AABB minY D
+mutable   field net/minecraft/world/phys/AABB minY D
+accessible field net/minecraft/world/phys/AABB minZ D
+mutable   field net/minecraft/world/phys/AABB minZ D
+accessible field net/minecraft/world/phys/AABB maxX D
+mutable   field net/minecraft/world/phys/AABB maxX D
+accessible field net/minecraft/world/phys/AABB maxY D
+mutable   field net/minecraft/world/phys/AABB maxY D
+accessible field net/minecraft/world/phys/AABB maxZ D
+mutable   field net/minecraft/world/phys/AABB maxZ D
+accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen hoveredSlot Lnet/minecraft/world/inventory/Slot;
+
+# WebHub: full-bright screen rendering needs the vanilla entity emissive
+# snippet (EMISSIVE define + ENTITY vertex format) to build a custom pipeline
+accessible field net/minecraft/client/renderer/RenderPipelines ENTITY_EMISSIVE_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+
+# LevelChunkUnloadMixin: vanilla unloads chunks by calling BlockEntity#setRemoved()
+# directly on every entity of LevelChunk#clearAllBlockEntities (NOT through
+# Level#removeBlockEntity). The mixin reads this map to mark screen block
+# entities as "unloading" so browser pages and mirror-sync state survive.
+accessible field net/minecraft/world/level/chunk/ChunkAccess blockEntities Ljava/util/Map;
+accessible field net/minecraft/world/level/chunk/LevelChunk level Lnet/minecraft/world/level/Level;

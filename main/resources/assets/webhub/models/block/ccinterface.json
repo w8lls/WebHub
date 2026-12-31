@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "top": "webhub:block/cci_topbot",
+    "front": "webhub:block/cci_front",
+    "side": "webhub:block/cci_side"
+  }
+}

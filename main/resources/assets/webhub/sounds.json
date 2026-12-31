@@ -1,0 +1,39 @@
+{
+  "keyboard_type": {
+    "category": "block",
+    "sounds": [
+      "webhub:keyboard1",
+      "webhub:keyboard2",
+      "webhub:keyboard3",
+      "webhub:keyboard4",
+      "webhub:keyboard5",
+      "webhub:keyboard6",
+      "webhub:keyboard7",
+      "webhub:keyboard8"
+    ]
+  },
+  "upgrade_add": {
+    "category": "block",
+    "sounds": [
+      "webhub:upgrade_add"
+    ]
+  },
+  "upgrade_del": {
+    "category": "block",
+    "sounds": [
+      "webhub:upgrade_del"
+    ]
+  },
+  "screencfg_open": {
+    "category": "master",
+    "sounds": [
+      "webhub:screencfg_open"
+    ]
+  },
+  "ironic": {
+    "category": "player",
+    "sounds": [
+      "webhub:ironic"
+    ]
+  }
+}

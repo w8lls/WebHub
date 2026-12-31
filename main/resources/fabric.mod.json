@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "webhub",
+  "version": "${version}",
+  "name": "WebHub",
+  "description": "WebHub by svvagga. Watch videos together on shared screens, show clips on a handheld tablet, or browse the web in your personal browser.",
+  "authors": [
+    "svvagga"
+  ],
+  "license": "MIT AND LGPL-2.1-or-later AND BSD-3-Clause AND Apache-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.svvagga.webhub.WebHubFabric"
+    ],
+    "client": [
+      "dev.svvagga.webhub.client.ClientFabricInit"
+    ]
+  },
+  "accessWidener": "webhub.accesswidener",
+  "mixins": [
+    "webhub.mixins.json",
+    "webhub-client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "computercraft": "*",
+    "vivecraft": "*"
+  },
+  "breaks": {
+    "mcef": "*"
+  },
+  "icon": {
+    "64": "assets/webhub/icon-64.png",
+    "256": "assets/webhub/icon-256.png"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "webhub.modmenu.github": "https://github.com/swagga22",
+        "webhub.modmenu.telegram": "https://t.me/dk_swag_ga"
+      }
+    }
+  },
+  "contact": {
+    "homepage": "https://github.com/swagga22/WebHub",
+    "sources": "https://github.com/swagga22/WebHub",
+    "issues": "https://github.com/swagga22/WebHub/issues"
+  }
+}

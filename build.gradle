@@ -1,0 +1,76 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
+plugins {
+    id 'java'
+    id 'idea'
+}
+version = mod_version
+group = maven_group
+base.archivesName = archives_base_name
+idea.module.name = 'WebHub'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Use the official, unobfuscated 26.1.2 client and the locally installed Fabric API.
+def app = file(findProperty('launcherHome') ?: "${System.getenv('APPDATA')}/ModrinthApp")
+def game = new File(app, 'meta/versions/26.1.2-0.20.1/26.1.2-0.20.1')
+def mc = file(game.path+'.jar')
+def metadata = new JsonSlurper().parse(file(game.path+'.json'))
+def runtime = metadata.libraries.findAll { l ->
+    !l.rules || l.rules.any { it.os?.name == 'windows' && it.action == 'allow' }
+}.collect { l ->
+    def parts=l.name.tokenize(':')
+    new File(app, "meta/libraries/${parts[0].replace('.','/')}/${parts[1]}/${parts[2]}/${parts.drop(1).join('-')}.jar")
+}.findAll {it.exists()}
+def api = fileTree(findProperty('modsDir') ?: new File(app,'profiles/Fabric 26.1.2/mods')) { include 'fabric-api-*.jar' }.singleFile
+def extras = file(findProperty('optionalApis') ?: 'libs')
+def prepared=layout.buildDirectory.dir('compile-api')
+def apiJars=tasks.register('extractApi', Sync) {
+    from zipTree(api)
+    include '**/*.jar'
+    into prepared.map {it.dir('api')}
+}
+def wide=tasks.register('prepareSignatures', Exec) {
+    inputs.files('Widen.java',mc)
+    def folder=prepared.get().asFile
+    workingDir folder
+    outputs.dir new File(folder,'widened')
+    doFirst {folder.mkdirs()}
+    commandLine 'java','-cp',runtime.find{it.name.startsWith('asm-9.')}.absolutePath,file('Widen.java').absolutePath,mc.absolutePath
+}
+sourceSets {
+    main {
+        java.srcDirs=['main/java','client/java']
+        resources.srcDirs=['main/resources']
+    }
+}
+dependencies {
+    compileOnly files(prepared.map {it.dir('widened')},mc,runtime,'libs/cef-runtime.jar')
+    compileOnly fileTree(prepared.map {it.dir('api')}) {include '**/*.jar'}
+    compileOnly files(new File(extras,'cc-tweaked.jar'),new File(extras,'vivecraft.jar'))
+    compileOnly fileTree(new File(gradle.gradleUserHomeDir,'caches/modules-2/files-2.1/org.jetbrains/annotations')) {include '**/annotations-*.jar'}
+}
+compileJava {
+    dependsOn apiJars,wide
+    options.encoding='UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+processResources {
+    inputs.property 'version',project.version
+    filesMatching('fabric.mod.json') {expand(version:project.version)}
+}
+jar {
+    inputs.file('native/windows_amd64.tar.gz').withPropertyName('cefRuntime')
+    doFirst {
+        def runtimeFile = file('native/windows_amd64.tar.gz')
+        def expected = (file('client/java/com/cinemamod/mcef/MCEFDownloader.java').getText('UTF-8') =~ /"windows_amd64","([0-9a-f]{64})"/)[0][1]
+        def digest = MessageDigest.getInstance('SHA-256')
+        runtimeFile.eachByte(65536) { bytes, len -> digest.update(bytes, 0, len) }
+        if (digest.digest().encodeHex().toString() != expected) {
+            throw new GradleException('CEF archive mismatch. Restore the matching WebHub runtime before building.')
+        }
+    }
+    from('native') {include 'windows_amd64.tar.gz'; into 'webhub-natives'}
+    from(zipTree('libs/cef-runtime.jar')) {exclude 'com/cinemamod/mcef/**'}
+    manifest.attributes('Fabric-Mapping-Namespace':'official')
+}

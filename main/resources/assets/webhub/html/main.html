@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebHub</title>
+<style>
+  * {box-sizing:border-box;margin:0;padding:0;user-select:none}
+  html {color-scheme:dark; background:#0b1536}
+  body {min-height:100vh; color:#fff; font:500 2.45vmin/1.26 "Segoe UI",sans-serif;
+    background:
+      radial-gradient(ellipse 75% 105% at 112% 124%,#ffb394 0%,#d167a8 40%,transparent 71%),
+      radial-gradient(ellipse 110% 102% at 106% -50%,transparent 73%,#b5b8ff88 74%,#9695ff33 76%,transparent 84%),
+      radial-gradient(ellipse 90% 130% at -27% 115%,#1863b2 30%,#66d6e2 54%,#bcecff 54.3%,#63bff555 55%,transparent 59%),
+      radial-gradient(ellipse 95% 115% at 8% -33%,#59eef3 4%,#256ec0 52%,transparent 75%),
+      linear-gradient(132deg,#132349 16%,#24295f 52%,#6b4bb6 88%);
+    background-attachment:fixed; display:flex;flex-direction:column;align-items:center;
+    padding:3vh 0; gap:2.2vh; overflow-x:hidden}
+  #topbar,#grid,#taskbar,.win.open,#searchrow {
+    background:linear-gradient(142deg,#ffffff44,transparent 58%,#b6c7ff21),#0b153855;
+    border:1px solid #d5ecff60;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #b8d7ff21,0 1.8vh 4vh #060b2b35;
+    backdrop-filter:blur(16px) saturate(135%)}
+  #topbar {display:flex;align-items:center;gap:2vmin;width:94vw;padding:1.55vh 2.6vmin;
+    border-radius:8vmin;font-size:2.35vmin}
+  .logo {font-weight:700;letter-spacing:-.03em;display:flex;gap:1.1vmin;align-items:center}
+  .logo:before {content:"";width:2.55vmin;height:2.55vmin;transform:rotate(-18deg);border-radius:35%;
+    background:linear-gradient(140deg,white,#79e5fb 44%,#8798ff);box-shadow:0 0 1.5vmin #98ecff77,inset 0 0 0 1px #fff9}
+  .hint {color:#ebf6ff;padding-left:2vmin;border-left:1px solid #fff5}
+  #date {order:1;margin-left:auto}
+  #clock {order:2;font-weight:700;font-variant-numeric:tabular-nums}
+  #page {margin:auto 0; width:min(92vw,148vh);display:flex;flex-direction:column;align-items:center;gap:2vh}
+  #hero {text-align:center;text-shadow:0 .4vh 2vh #00174680;letter-spacing:-.045em;
+         font-size:clamp(15px,5.7vmin,72px);font-weight:350}
+  #hero b {font-weight:650}
+  #searchrow {width:82%;display:flex;align-items:center;gap:1.7vmin;padding:1.05vh 1.1vh 1.05vh 3vmin;
+              background-color:#101d42a8;border-radius:10vh}
+  #searchrow svg {width:3.3vmin;flex:none;color:#b9e8ff}
+  #sq,button {border:0;font:inherit;color:inherit}
+  #sq {min-width:0;flex:1;background:none;outline:none;font-size:2.8vmin;user-select:text}
+  #sq::placeholder {color:#ecf6ff}
+  #searchrow button {padding:1.5vh 3.4vmin;border-radius:10vh;cursor:pointer;color:#10294d;font-weight:700;
+    background:linear-gradient(170deg,white,#a9e4ff);box-shadow:0 .45vh 1vh #00193240,inset 0 -1px 1px #719fc8}
+  #searchrow:focus-within,:focus-visible {outline:2px solid #adf2ff;outline-offset:3px}
+  #quick,#recents {display:flex;justify-content:center;flex-wrap:wrap;gap:.85vmin;max-width:100%}
+  #recents:empty {display:none}
+  .pill,#recents .rpill {background:#0b143963;border:1px solid #def3ff44;border-radius:10vmin;
+               padding:.85vh 1.65vmin;cursor:pointer;font-size:2.08vmin;max-width:25vw;
+               text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:white}
+  #grid {margin-top:1vh;width:100%;display:grid;grid-template-columns:repeat(8,1fr);
+    padding:2.3vh 1.2vmin;row-gap:2.4vh;border-radius:5vmin;background-color:#08133480}
+  .tile {min-width:0;cursor:pointer;display:flex;align-items:center;flex-direction:column;gap:1vh;
+    font-weight:600;text-shadow:0 1px .8vh #071537b0;font-size:min(2.28vmin,1.52vw)}
+  .ic {height:8.45vh;aspect-ratio:1;border-radius:28%;position:relative;display:grid;place-items:center;
+       box-shadow:inset 0 .25vh .4vh #ffffff88,inset 0 -.3vh .6vh #16255344,0 .7vh 1.25vh #020c263f;
+       transition:transform .15s}
+  .ic:after {content:"";position:absolute;inset:2% 5% 47%;border-radius:2.5vh 2.5vh 70% 40%;
+             background:linear-gradient(165deg,#fff5,transparent 80%)}
+  .ic svg {width:62%;height:62%;fill:white}
+  .tile:hover .ic,.dk:hover {transform:translateY(-.45vh) scale(1.07)}
+  .pill:hover,#recents .rpill:hover,#searchrow button:hover {background:#effaff;color:#10294d}
+  #taskbar {display:flex;justify-content:center;gap:2.6vmin;padding:1vh 2vmin;border-radius:8vh;
+    background-color:#0a163772}
+  .dk {width:5.7vmin;height:5.7vmin;display:grid;place-items:center;border-radius:50%;cursor:pointer;
+       background:#e9f9ff16;transition:transform .15s}
+  .dk svg {width:56%;height:56%;fill:white}
+  @media(max-aspect-ratio: 13/10) {
+    #page {gap:1.7vh} #searchrow {width:100%} #date {display:none} #clock{margin-left:auto}
+    #grid {grid-template-columns:repeat(4,1fr);padding:1.6vh 0;row-gap:1.3vh}
+    .tile {font-size:2.65vmin;gap:.48vh} .ic {height:min(7.5vh,11vw)}
+    #quick {max-width:88vw} .pill {max-width:43vw;font-size:2.4vmin;padding:.55vh 1.45vw}
+    #hero {font-size:5.4vmin} #sq {font-size:3.1vmin} #taskbar {gap:4vw}
+    #topbar {font-size:2.9vmin} .hint {margin-left:auto}
+  }
+  @media(max-width:520px) and (max-aspect-ratio:13/10) {
+    #topbar {font-size:3.55vmin} .tile {font-size:3.25vmin} #sq {font-size:3.65vmin}
+    #searchrow button {font-size:3.2vmin} .pill {font-size:2.8vmin} .dk {width:6.7vmin;height:6.7vmin}
+  }
+  .i-yt { background: linear-gradient(135deg,#ff2d2d,#b31217); } .i-go { background: linear-gradient(135deg,#4285f4,#1a73e8); }
+  .i-wi { background: linear-gradient(135deg,#5a6472,#3c4043); } .i-rd { background: linear-gradient(135deg,#ff6634,#ff4500); }
+  .i-tw { background: linear-gradient(135deg,#9147ff,#6441a5); } .i-gh { background: linear-gradient(135deg,#3a4150,#24292f); }
+  .i-np { background: linear-gradient(135deg,#f7c948,#e2b007); } .i-pt { background: linear-gradient(135deg,#f062a4,#d94f9e); }
+  .i-ca { background: linear-gradient(135deg,#34d17c,#2ea44f); } .i-ab { background: linear-gradient(135deg,#78909c,#546e7a); }
+
+  /* app windows */
+  .win {
+    position: fixed; z-index: 30; background: rgba(13,18,26,.97);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 1.6vh;
+    box-shadow: 0 2vh 6vh rgba(0,0,0,.65);
+    display: none; flex-direction: column; overflow: hidden;
+    font-size:2.8vmin;
+  }
+  .win.open { display:flex;background-color:#101933ed;border-radius:3vmin }
+  .win .bar {
+    height: 5.6vh; background: rgba(24,32,44,.95); display: flex; align-items: center;
+    padding: 0 1.8vw; font-size: 2.1vh; justify-content: space-between; cursor: move;
+  }
+  .win .bar .lights { display: flex; gap: .8vh; }
+  .win .bar .lights span { width: 1.6vh; height: 1.6vh; border-radius: 50%; cursor: pointer; }
+  .lt-red { background: #ff5f57; } .lt-yellow { background: #febc2e; } .lt-green { background: #28c840; }
+  .win .bar .x { cursor: pointer; color: #ff8a80; font-weight: 700; font-size: 2.6vh; }
+  .win .body { flex: 1; overflow: auto; }
+  textarea {
+    width: 100%; height: 100%; resize: none; border: none; outline: none;
+    background: transparent; color: #d7e3f0; font-size: 2.2vh; padding: 1.6vh;
+    font-family: Consolas, monospace;
+  }
+  #calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8vh; padding: 1.6vh; }
+  #calc button {
+    font-size: 2.8vh; padding: 1.6vh 0; border: none; border-radius: 1.2vh;
+    background: #22303f; color: #eef2f7; cursor: pointer; transition: background .1s ease;
+  }
+  #calc button:hover { background: #31465e; }
+  #calc .eq { background: linear-gradient(135deg,#1f6feb,#8957e5); }
+  #calcout {
+    grid-column: span 4; text-align: right; font-size: 3vh; padding: 1.2vh;
+    background: #0b1017; border-radius: 1.2vh; min-height: 5vh; overflow: hidden;
+  }
+  #paint { cursor: crosshair; background: #fff; width: 100%; height: 100%; touch-action: none; }
+  #palt { display: flex; gap: 1vh; padding: 1vh; background: rgba(24,32,44,.95); align-items: center; }
+  #palt .c { width: 4vh; height: 4vh; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,.6); }
+  #palt button { font-size: 2vh; padding: .8vh 1.6vh; cursor: pointer; border-radius: 1vh; border: none; background: #22303f; color: #fff; }
+
+  #topbar,#grid,#taskbar {border-color:#e0f7ff85;
+    box-shadow:inset 0 .24vh .14vh #ffffffa8,inset 0 -1px 2px #c6dfff45,0 1.5vh 3vh #010b343a}
+  #grid {background:linear-gradient(152deg,#a8d5ff3d,#23397272 45%,#7768b842),#0b19365e}
+  #topbar,#taskbar {background-color:#233a6a55}
+  #recents {flex-wrap:nowrap;overflow-x:auto;max-width:90vw;scrollbar-width:none;justify-content:start}
+  #recents .rpill {flex:none}
+  @media(min-aspect-ratio:13/10) {
+    #page {width:min(94vw,164vh)} .tile {font-size:min(2.7vmin,1.56vw)}
+    #topbar {font-size:2.7vmin} .pill {font-size:2.45vmin} #sq {font-size:3.1vmin}
+    #grid {padding:2.6vh 1.2vmin;row-gap:2.7vh} .ic {height:9vh}
+  }
+  @media(max-aspect-ratio:13/10) {
+    body {padding:1.55vh 0;gap:1vh}
+    #page {gap:1vh} #quick {max-width:100%} .pill {padding:.45vh 1.25vmin}
+    #topbar {padding:1.15vh 2.6vmin} #grid {margin-top:.25vh;row-gap:1vh}
+    .ic {height:min(7vh,11vw)} #taskbar {padding:.75vh 2vmin}
+    .tile {font-size:3vmin} #hero {font-size:5.1vmin}
+    #searchrow {padding:.75vh .8vh .75vh 2vmin}
+    #searchrow button {padding:1vh 2.2vw}
+    #recents .rpill {padding:.25vh 1.2vmin}
+  }
+  @media(max-width:520px) and (max-aspect-ratio:13/10) {
+    #topbar {font-size:3.2vmin} .tile {font-size:3.05vmin} .pill {font-size:2.65vmin}
+    .ic {height:min(6.6vh,11vw)}
+  }
+  .i-vk { background: linear-gradient(135deg,#4c75a3,#2f5d9e); }
+  .i-tg { background: linear-gradient(135deg,#2AABEE,#229ED9); }
+  .i-dc { background: linear-gradient(135deg,#5865F2,#3c45c4); }
+  .i-gpt { background: linear-gradient(135deg,#19c37d,#0e8f5e); }
+  .i-st { background: linear-gradient(135deg,#2a475e,#1b2838); }
+  .i-cfg { background: linear-gradient(135deg,#5b6b80,#3c4a5c); }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="logo">WebHub</span>
+  <span class="hint">Автор: svvagga</span>
+  <span id="clock">--:--</span><span id="date"></span>
+</div>
+
+<div id="page">
+
+<div id="hero">
+  <div class="greet" id="greet">Добро пожаловать в <b>WebHub</b></div>
+
+</div>
+
+<div id="searchrow">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+  <input aria-label="Поиск или адрес" id="sq" type="text" placeholder="Поиск в Google или адрес сайта…" autocomplete="off">
+  <button onclick="go()">Открыть</button>
+</div>
+
+<div id="quick">
+  <span class="pill" onclick="openUrl('https://www.youtube.com/feed/trending')">YouTube Тренды</span>
+  <span class="pill" onclick="openUrl('https://music.youtube.com')">YouTube Music</span>
+  <span class="pill" onclick="openUrl('https://translate.google.com')">Переводчик</span>
+  <span class="pill" onclick="openUrl('https://www.wildberries.ru')">Wildberries</span>
+  <span class="pill" onclick="openUrl('https://www.youtube.com/results?search_query=minecraft')">Minecraft на YouTube</span>
+</div>
+
+<div id="recents"></div>
+
+<div id="grid">
+  <div class="tile" onclick="openUrl('https://www.youtube.com')">
+    <div class="ic i-yt"><svg viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg></div>
+    <div class="nm">YouTube</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://www.google.com')">
+    <div class="ic i-go"><svg viewBox="0 0 24 24"><path d="M21.35 11.1H12v3.9h5.35c-.5 2.36-2.5 3.74-5.35 3.74a5.94 5.94 0 0 1-4.23-1.76 5.94 5.94 0 0 1-1.76-4.23c0-1.65.64-3.1 1.76-4.23A5.94 5.94 0 0 1 12 6.76c1.5 0 2.86.56 3.92 1.64l2.87-2.87A9.9 9.9 0 0 0 12 2.8a9.9 9.9 0 0 0-7.03 2.91A9.9 9.9 0 0 0 2.06 12.75 9.9 9.9 0 0 0 4.97 19.8 9.9 9.9 0 0 0 12 22.7c4.79 0 8.91-3.45 8.91-9.4 0-.74-.08-1.48-.25-2.2z"/></svg></div>
+    <div class="nm">Google</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://www.twitch.tv')">
+    <div class="ic i-tw"><svg viewBox="0 0 24 24"><path d="M11.64 5.93h1.43v4.28h-1.43m3.93-4.28H17v4.28h-1.43M7 2L3.43 5.57v12.86h4.28V22l3.58-3.57h2.85L20.57 12V2m-1.43 9.29l-2.85 2.85h-2.86l-2.5 2.5v-2.5H7.71V3.43h11.43z"/></svg></div>
+    <div class="nm">Twitch</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://www.wikipedia.org')">
+    <div class="ic i-wi"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 2.1c1.1 0 2.1.2 3 .6l-2.7 6.3-2.4-6.6c.7-.2 1.4-.3 2.1-.3m-5 1.8l2.7 7.2-1.5 3.8C6 15.2 4.4 12.8 4.4 10c0-1.5.4-2.9 1.1-4.1m9.9.1c.7 1.2 1.1 2.5 1.1 4 0 3.1-1.9 5.8-4.6 6.9l1.9-4.9c.5-1.2.9-2.4 1.6-6m-4.7 9.6c.6 0 1.2-.1 1.7-.2l-1.6 4.2c-.6.1-1.1.1-1.7.1-.3 0-.5 0-.8-.1l1.5-4h.9z"/></svg></div>
+    <div class="nm">Wikipedia</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://www.reddit.com')">
+    <div class="ic i-rd"><svg viewBox="0 0 24 24"><path d="M14.5 15.4c.3.3.8.5 1.5.5s1.2-.2 1.5-.5c.2-.2.5-.2.7 0 .2.2.2.5 0 .7-.5.5-1.3.8-2.2.8s-1.7-.3-2.2-.8c-.2-.2-.2-.5 0-.7.2-.2.5-.2.7 0m-8.4-2.2c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5S8.4 11.7 7.6 11.7s-1.5.7-1.5 1.5m9.9 0c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5-.7-1.5-1.5-1.5-1.5.7-1.5 1.5M22 12c0 5.5-4.5 10-10 10S2 17.5 2 12 6.5 2 12 2s10 4.5 10 10m-2.9 1.4c.1-.3.1-.6.1-.9 0-1.7-1.4-3-3.2-3-.8 0-1.6.3-2.1.9-1.1-.7-2.5-1.2-4-1.3l1.1-3.5 2.9.7c.1.7.7 1.2 1.4 1.2.8 0 1.5-.6 1.5-1.5S16.1 3.6 15.3 3.6c-.6 0-1.1.4-1.4.9l-3.4-.8c-.3-.1-.5.1-.6.3l-1.3 4.2c-1.5.1-2.9.5-4 1.3-.5-.5-1.3-.9-2.1-.9-1.7 0-3.2 1.4-3.2 3 0 .3.1.6.1.9-.4.4-.6 1-.6 1.6 0 2.5 3.4 4.6 7.6 4.6s7.6-2.1 7.6-4.6c0-.6-.2-1.2-.6-1.6"/></svg></div>
+    <div class="nm">Reddit</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://github.com')">
+    <div class="ic i-gh"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></div>
+    <div class="nm">GitHub</div>
+  </div>
+  <div class="tile" onclick="openApp('notepad')">
+    <div class="ic i-np"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M7 7h10v2H7V7m0 4h10v2H7v-2m0 4h7v2H7v-2z"/></svg></div>
+    <div class="nm">Блокнот</div>
+  </div>
+  <div class="tile" onclick="openApp('paint')">
+    <div class="ic i-pt"><svg viewBox="0 0 24 24"><path d="M17.5 3C12.8 3 8.9 6.4 8.1 10.9c-.9-.4-1.9-.4-2.6.2-.5.4-.8.9-.9 1.5-.1.6.1 1.2-.3 1.7-.3.4-.9.6-1.4.7-.4 0-.8.3-.9.7-.4 2 1.5 3.6 3.4 4 3.4.7 8.2-.7 10.6-3.3 1.9-2 2.7-4.6 2.7-7.1 0-2.9-1.5-4.3-3.2-4.3m-3.5 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3m4 1a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3m-8.5 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3m7.5 2a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></div>
+    <div class="nm">Paint</div>
+  </div>
+  <div class="tile" onclick="openApp('calc')">
+    <div class="ic i-ca"><svg viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m1 2v3h8V4H8m0 5v2h2V9H8m3 0v2h2V9h-2m3 0v2h2V9h-2m-6 4v2h2v-2H8m3 0v2h2v-2h-2m3 0v2h2v-2h-2m-6 4v2h2v-2H8m3 0v2h2v-2h-2m3 0v2h2v-2h-2z"/></svg></div>
+    <div class="nm">Калькулятор</div>
+  </div>
+  <div class="tile" onclick="openUrl('mod://webhub/about.html')">
+    <div class="ic i-ab"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m-1 5h2v2h-2V9m0 4h2v6h-2v-6z"/></svg></div>
+    <div class="nm">О моде</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://vk.com')">
+    <div class="ic i-vk"><svg viewBox="0 0 24 24"><path d="M12.785 16.241s.288-.032.436-.213c.135-.163.13-.47.13-.47s-.02-1.304.576-1.496c.588-.19 1.341 1.26 2.14 1.818.605.423 1.064.33 1.064.33l2.137-.03s1.117-.071.588-.964c-.043-.073-.308-.662-1.588-1.87-1.34-1.264-1.161-1.059.453-3.246.983-1.336 1.376-2.153 1.253-2.502-.117-.334-.838-.246-.838-.246l-2.406.015s-.179-.025-.312.056c-.13.08-.213.266-.213.266s-.382 1.03-.89 1.907c-1.07 1.85-1.499 1.948-1.674 1.832-.407-.267-.305-1.075-.305-1.649 0-1.793.267-2.54-.521-2.733-.262-.065-.454-.106-1.123-.113-.858-.009-1.585.003-1.996.209-.273.136-.484.44-.355.457.159.022.519.102.71.375.246.35.236 1.14.236 1.14s.14 2.11-.328 2.371c-.32.179-.76-.186-1.707-1.859-.489-.863-.859-1.818-.859-1.818s-.071-.176-.198-.272c-.154-.115-.37-.151-.37-.151l-2.286.015s-.343.01-.469.162c-.112.135-.009.415-.009.415s1.79 4.258 3.817 6.407c1.858 1.967 3.992 1.838 3.992 1.838z"/></svg></div>
+    <div class="nm">ВКонтакте</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://web.telegram.org')">
+    <div class="ic i-tg"><svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.81-.32 1.58.19 1.27 1.38l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.05-1.99 1.93c-.23.23-.42.42-.95.33z"/></svg></div>
+    <div class="nm">Telegram</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://discord.com/app')">
+    <div class="ic i-dc"><svg viewBox="0 0 24 24"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.02c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.02-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.03-.04-.09-.01-.12.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.58 7.15 1.58 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.12-.52.31-1.07.56-1.64.78-.04.02-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.01.06.02.09.01 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.08-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg></div>
+    <div class="nm">Discord</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://chat.openai.com')">
+    <div class="ic i-gpt"><svg viewBox="0 0 24 24"><path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9A5.98 5.98 0 0 0 13.26 24a6.06 6.06 0 0 0 5.77-4.21 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.75-7.07zM13.26 22.43a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.79.79 0 0 0 .39-.68v-6.74l2.02 1.17a.05.05 0 0 1 .03.04v5.58a4.5 4.5 0 0 1-4.48 4.51zm-9.66-4.13a4.47 4.47 0 0 1-.54-3.01l.14.09 4.78 2.76a.77.77 0 0 0 .78 0l5.84-3.37v2.33a.05.05 0 0 1-.02.04l-4.83 2.79a4.5 4.5 0 0 1-6.15-1.63zM2.34 7.9a4.48 4.48 0 0 1 2.37-1.97v5.68a.77.77 0 0 0 .39.68l5.83 3.37-2.02 1.17a.05.05 0 0 1-.04 0l-4.83-2.79A4.5 4.5 0 0 1 2.34 7.9zm16.6 3.86-5.84-3.37 2.02-1.16a.05.05 0 0 1 .04 0l4.83 2.79a4.49 4.49 0 0 1-.68 8.1v-5.68a.79.79 0 0 0-.37-.68zm2.01-3.02-.14-.08-4.78-2.77a.78.78 0 0 0-.79 0L9.4 9.26V6.93a.05.05 0 0 1 .02-.04l4.83-2.78a4.5 4.5 0 0 1 6.68 4.66zM8.32 12.86l-2.02-1.16a.05.05 0 0 1-.03-.04V6.09a4.5 4.5 0 0 1 7.38-3.45l-.14.08-4.78 2.76a.79.79 0 0 0-.39.68zm1.1-2.37 2.6-1.5 2.6 1.5v3l-2.59 1.5-2.61-1.5z"/></svg></div>
+    <div class="nm">ChatGPT</div>
+  </div>
+  <div class="tile" onclick="openUrl('https://store.steampowered.com')">
+    <div class="ic i-st"><svg viewBox="0 0 24 24"><path d="M11.98 2C6.53 2 2.06 6.16 1.6 11.49l5.37 2.22a3.03 3.03 0 0 1 1.71-.52h.15l2.39-3.46v-.05a4.03 4.03 0 1 1 4.03 4.04h-.09l-3.4 2.43v.12a3.04 3.04 0 0 1-6.03.52l-3.83-1.59A10.03 10.03 0 0 0 11.98 22c5.52 0 10.02-4.48 10.02-10S17.5 2 11.98 2zM7.54 17.72l-1.23-.51c.22.46.6.86 1.11 1.08a2.06 2.06 0 0 0 2.7-2.69 2.06 2.06 0 0 0-2.71-1.12l1.27.53a1.52 1.52 0 0 1-1.14 2.71zm10.71-7.7a2.69 2.69 0 0 0-2.68-2.69 2.69 2.69 0 1 0 0 5.38 2.69 2.69 0 0 0 2.68-2.69zm-4.7 0a2.02 2.02 0 1 1 4.04 0 2.02 2.02 0 0 1-4.04 0z"/></svg></div>
+    <div class="nm">Steam</div>
+  </div>
+  <div class="tile" onclick="wdOpenSettings()">
+    <div class="ic i-cfg"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.61 3.61 0 0 1 8.4 12c0-1.98 1.62-3.6 3.6-3.6s3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div>
+    <div class="nm">Настройки</div>
+  </div>
+</div>
+
+</div><!-- /#page -->
+
+<div class="win" id="w-notepad" style="top:10vh; left:12vw; width:76vw; height:62vh;">
+  <div class="bar" onmousedown="dragStart(event,'w-notepad')"><span>Блокнот</span>
+    <div class="lights"><span class="lt-yellow" onclick="closeApp('notepad')"></span><span class="lt-green"></span></div>
+  </div>
+  <div class="body"><textarea id="npad" spellcheck="false" placeholder="Пиши здесь — текст сохраняется автоматически"></textarea></div>
+</div>
+
+<div class="win" id="w-paint" style="top:8vh; left:10vw; width:80vw; height:66vh;">
+  <div class="bar" onmousedown="dragStart(event,'w-paint')"><span>Paint</span>
+    <div class="lights"><span class="lt-yellow" onclick="closeApp('paint')"></span><span class="lt-green"></span></div>
+  </div>
+  <div id="palt">
+    <div class="c" style="background:#111" onclick="pcol='#111'"></div>
+    <div class="c" style="background:#e53935" onclick="pcol='#e53935'"></div>
+    <div class="c" style="background:#43a047" onclick="pcol='#43a047'"></div>
+    <div class="c" style="background:#1e88e5" onclick="pcol='#1e88e5'"></div>
+    <div class="c" style="background:#fff" onclick="pcol='#fff'"></div>
+    <button onclick="clearPaint()">Стереть всё</button>
+    <span style="opacity:.6">рисуй мышью по холсту</span>
+  </div>
+  <div class="body"><canvas id="paint"></canvas></div>
+</div>
+
+<div class="win" id="w-calc" style="top:14vh; left:26vw; width:42vw; height:56vh;">
+  <div class="bar" onmousedown="dragStart(event,'w-calc')"><span>Калькулятор</span>
+    <div class="lights"><span class="lt-yellow" onclick="closeApp('calc')"></span><span class="lt-green"></span></div>
+  </div>
+  <div class="body"><div id="calc">
+    <div id="calcout">0</div>
+    <button onclick="ck('7')">7</button><button onclick="ck('8')">8</button><button onclick="ck('9')">9</button><button onclick="ck('/')">/</button>
+    <button onclick="ck('4')">4</button><button onclick="ck('5')">5</button><button onclick="ck('6')">6</button><button onclick="ck('*')">×</button>
+    <button onclick="ck('1')">1</button><button onclick="ck('2')">2</button><button onclick="ck('3')">3</button><button onclick="ck('-')">−</button>
+    <button onclick="ck('0')">0</button><button onclick="ck('.')">.</button><button class="eq" onclick="ceq()">=</button><button onclick="ck('+')">+</button>
+    <button onclick="cclear()" style="grid-column:span 4">C</button>
+  </div></div>
+</div>
+
+<div id="taskbar">
+  <div class="dk" title="Домой" onclick="location.href='mod://webhub/main.html'"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+  <div class="dk" title="YouTube" onclick="openUrl('https://www.youtube.com')"><svg viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg></div>
+  <div class="dk" title="Блокнот" onclick="openApp('notepad')"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M7 7h10v2H7V7m0 4h10v2H7v-2m0 4h7v2H7v-2z"/></svg></div>
+  <div class="dk" title="Paint" onclick="openApp('paint')"><svg viewBox="0 0 24 24"><path d="M17.5 3C12.8 3 8.9 6.4 8.1 10.9c-.9-.4-1.9-.4-2.6.2-.5.4-.8.9-.9 1.5-.1.6.1 1.2-.3 1.7-.3.4-.9.6-1.4.7-.4 0-.8.3-.9.7-.4 2 1.5 3.6 3.4 4 3.4.7 8.2-.7 10.6-3.3 1.9-2 2.7-4.6 2.7-7.1 0-2.9-1.5-4.3-3.2-4.3m-3.5 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3m4 1a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3m-8.5 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3m7.5 2a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></div>
+  <div class="dk" title="Калькулятор" onclick="openApp('calc')"><svg viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m1 2v3h8V4H8m0 5v2h2V9H8m3 0v2h2V9h-2m3 0v2h2V9h-2m-6 4v2h2v-2H8m3 0v2h2v-2h-2m3 0v2h2v-2h-2m-6 4v2h2v-2H8m3 0v2h2v-2h-2m3 0v2h2v-2h-2z"/></svg></div>
+  <div class="dk" title="Обновить страницу" onclick="location.reload()"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.76-4.24L13 11h7V4z"/></svg></div>
+</div>
+
+<script>
+  // clock + date + greeting
+  function tick() {
+    var d = new Date();
+    document.getElementById("clock").textContent =
+      ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
+    var days = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+    var mons = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+    document.getElementById("date").textContent = days[d.getDay()] + ", " + d.getDate() + " " + mons[d.getMonth()];
+    var h = d.getHours();
+    var g = document.getElementById("greet");
+    var who = "игрок";
+    var env = window.__wdEnv;
+    if (env && env.player) who = env.player.replace(/[<>&]/g, "");
+    var gr;
+    if (h >= 5 && h < 12) gr = "Доброе утро, <b>" + who + "</b>";
+    else if (h >= 12 && h < 18) gr = "Добрый день, <b>" + who + "</b>";
+    else if (h >= 18 && h < 23) gr = "Добрый вечер, <b>" + who + "</b>";
+    else gr = "Доброй ночи, <b>" + who + "</b>";
+    // only touch the DOM when the text actually changes: a blind innerHTML
+    // assignment every second forced a repaint of the whole greeting row
+    if (g.dataset.g !== gr) { g.dataset.g = gr; g.innerHTML = gr; }
+  }
+  tick(); setInterval(tick, 15000);
+  document.querySelectorAll(".pill,.tile,.dk").forEach(function(el) {
+    el.tabIndex=0; el.setAttribute("role","button");
+    el.onkeydown=function(e){ if (e.key==="Enter" || e.key===" "){ e.preventDefault(); el.click(); } };
+  });
+
+  // beta-21: the mod injects window.__wdEnv (player name, volume, version);
+  // refresh the greeting as soon as it arrives
+  window.onWebHubEnv = function() { tick(); };
+
+  // beta-24: the tips rotator is gone from the page (moved to the settings
+  // hub "Помощь" tab): no 8s DOM churn, no extra repaints of the home page
+
+  // beta-21: recent searches (kept locally on this device)
+  function loadRecents() {
+    try { return JSON.parse(localStorage.getItem("wdos_recent") || "[]"); } catch (e) { return []; }
+  }
+  function renderRecents() {
+    var box = document.getElementById("recents");
+    if (!box) return;
+    var r = loadRecents();
+    box.innerHTML = "";
+    for (var i = 0; i < r.length; i++) {
+      (function(q) {
+        var el = document.createElement("span");
+        el.className = "rpill";
+        el.textContent = q;
+        el.onclick = function() { document.getElementById("sq").value=q; go(); };
+        box.appendChild(el);
+      })(r[i]);
+    }
+  }
+  renderRecents();
+
+  // beta-21: open the mod settings hub straight from the page
+  function wdOpenSettings() {
+    if (window.cefQuery) window.cefQuery({ request: "WebHub_OpenSettings", persistent: false });
+  }
+
+  // address/search bar
+  function go() {
+    var q = document.getElementById("sq").value.trim();
+    if (!q) return;
+    try {
+      var r = loadRecents().filter(function(x) { return x !== q; });
+      r.unshift(q);
+      localStorage.setItem("wdos_recent", JSON.stringify(r.slice(0, 6)));
+      renderRecents();
+    } catch (e) {}
+    if (/^https?:\/\//i.test(q) || q.indexOf("mod://") === 0)
+      openUrl(q);
+    else if (/\.[a-z]{2,}($|\/)/i.test(q))
+      openUrl("https://" + q);
+    else
+      openUrl("https://www.google.com/search?q=" + encodeURIComponent(q));
+  }
+  document.getElementById("sq").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") go();
+    e.stopPropagation(); // don't let the game eat keystrokes
+  });
+  function openUrl(u) { window.location.href = u; }
+
+  // windows
+  function openApp(id) {
+    document.querySelectorAll(".win").forEach(function(w){ w.classList.remove("open"); });
+    document.getElementById("w-" + id).classList.add("open");
+    if (id === "paint") setTimeout(initPaint, 60);
+  }
+  function closeApp(id) { document.getElementById("w-" + id).classList.remove("open"); }
+
+  // draggable windows
+  var drag = null;
+  function dragStart(e, id) {
+    var w = document.getElementById(id);
+    drag = { id: id, w: w, dx: e.clientX - w.offsetLeft, dy: e.clientY - w.offsetTop };
+    document.addEventListener("mousemove", dragging);
+    document.addEventListener("mouseup", dragEnd);
+    e.preventDefault();
+  }
+  function dragging(e) {
+    if (!drag) return;
+    drag.w.style.left = Math.max(0, e.clientX - drag.dx) + "px";
+    drag.w.style.top = Math.max(0, e.clientY - drag.dy) + "px";
+  }
+  function dragEnd() {
+    drag = null;
+    document.removeEventListener("mousemove", dragging);
+    document.removeEventListener("mouseup", dragEnd);
+  }
+
+  // notepad with autosave (localStorage may be unavailable for mod:// pages)
+  var np = document.getElementById("npad");
+  var store = {
+    get: function(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  np.value = store.get("wdos_note") || "";
+  np.addEventListener("input", function(){ store.set("wdos_note", np.value); });
+  np.addEventListener("keydown", function(e){ e.stopPropagation(); });
+
+  // calculator
+  var cexp = "";
+  function ck(c) { cexp += c; document.getElementById("calcout").textContent = cexp || "0"; }
+  function cclear() { cexp = ""; document.getElementById("calcout").textContent = "0"; }
+  function ceq() {
+    try {
+      if (!/^[0-9+\-*/.() ]+$/.test(cexp)) throw 0;
+      var r = Function('"use strict";return (' + cexp + ')')();
+      document.getElementById("calcout").textContent = cexp + " = " + r;
+      cexp = "" + r;
+    } catch (e) { document.getElementById("calcout").textContent = "Ошибка"; cexp = ""; }
+  }
+
+  // paint
+  var pcol = "#111";
+  function initPaint() {
+    var cv = document.getElementById("paint");
+    var body = cv.parentElement;
+    cv.width = body.clientWidth; cv.height = body.clientHeight;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.lineCap = "round"; ctx.lineWidth = 3;
+    var down = false;
+    cv.onmousedown = function(e) {
+      down = true;
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX, e.offsetY);
+    };
+    cv.onmousemove = function(e) {
+      if (!down) return;
+      ctx.strokeStyle = pcol;
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+    };
+    window.onmouseup = function() { down = false; };
+  }
+  function clearPaint() {
+    var cv = document.getElementById("paint");
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+</script>
+</body>
+</html>

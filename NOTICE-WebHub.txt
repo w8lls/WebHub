@@ -1,0 +1,53 @@
+WebHub by svvagga | Minecraft 26.1.2 Fabric | Public Beta 1
+Modifications and current release by svvagga. See LICENSE for the scope of MIT.
+
+WebDisplays
+Copyright (C) 2018-2019 Nicolas BARBOTIN (montoyo) and contributors.
+The original author dedicated the mod and its source to the public domain.
+See licenses/WebDisplays.txt and https://github.com/montoyo/webdisplays/blob/master/LICENSE
+Original file headers retained. Earlier WebHub notices incorrectly classified
+WebDisplays as MIT. The historical filename LICENSE_webdisplays.txt contains
+a BSD notice for CEF/JCEF. It and LICENSE_webdisplay-svg (CinemaMod Group,
+MIT, 2023) remain intact. Those names do not override the upstream terms.
+
+Minecraft Chromium Embedded Framework (MCEF)
+Copyright (C) 2023 CinemaMod Group. Source headers specify LGPL v2.1 or later.
+WebHub references MCEF 1.21.4 (CinemaMod Group) for the dirty
+rectangle approach to paint updates. The IPC transport and frame
+acknowledgment code are WebHub implementations for the CEF 158 host.
+See licenses/MCEF.txt (GNU LGPL 2.1). WebHub uses a modified library.
+Its Java sources are under client/java/com/cinemamod/mcef in the companion
+source archive. Includes the 26.1.2 port, off-screen rendering, input,
+privacy and loading changes. Six support classes use sources from
+https://github.com/CinemaMod/mcef/tree/564dd1b2337babc8719d63efbfb38ab70bbe1109
+The full WebHub sources and build scripts accompany this binary. Recipients
+may modify and rebuild or relink the library and reverse engineer for debugging
+those modifications. Distribute this source archive alongside the JAR.
+This software is provided without warranty.
+
+Java Chromium Embedded Framework (org.cef, BSD redistribution conditions)
+Marshall A. Greenblatt, Google Inc. and contributors. See licenses/JCEF.txt,
+licenses/native.txt and LICENSE_webdisplays.txt. Integration targets
+https://github.com/CCBlueX/java-cef/tree/2af1f7618b6923f14ccb0e54e93c63edd49635cb
+See licenses/JCEF-CCBlueX.txt. Java sources are packaged under client/java/org/cef.
+In this release JCEF types are Java compatibility interfaces only. No JCEF JNI or
+helper executable is distributed. The native application in hostsrc/webhub.cc
+is WebHub by svvagga (MIT). It uses the official Windows CEF bootstrap
+(renamed webhub.exe), libcef_dll_wrapper and binaries from the minimal SDK for
+CEF 158.0.6 / Chromium 158.0.8127.89. See licenses/CEF.txt and
+licenses/Chromium.txt. Chromium contains additional third-party software.
+The native archive contains the SDK's LICENSE.txt and CREDITS.html.
+Keep these files with the binaries when redistributing them.
+The retained historical jcefmaven metadata and prior CEF 116 notices are supplemental and do not identify the loaded DLL.
+https://github.com/chromiumembedded/cef/blob/master/LICENSE.txt
+https://chromium.googlesource.com/chromium/src/+/158.0.8127.89/LICENSE
+
+Apache Commons Compress 1.27.1 and Commons IO 2.16.1
+Apache Software Foundation, Apache License 2.0. See the matching
+licenses/compress-* and licenses/io-* LICENSE and NOTICE documents.
+
+External requirements, not bundled
+Minecraft, Mojang/Microsoft proprietary game. Java 25, terms of the chosen
+distribution. Fabric Loader and Fabric API, Apache-2.0 (see their distributions).
+Optional integrations include LuckPerms (MIT), CC:Tweaked and Vivecraft.
+No rights to these independent projects, game assets or brands are granted here.

@@ -1,0 +1,38 @@
+{
+  "controls": [
+    {
+      "type": "Label",
+      "x": 5,
+      "y": 5,
+      "label": "$webhub.gui.keyboard.hooked",
+      "color": "yellow",
+      "name": "lblInfo",
+      "visible": "1 - showWarning"
+    },
+    {
+      "type": "Label",
+      "label": "$webhub.gui.keyboard.warning1",
+      "color": "red",
+      "visible": "showWarning"
+    },
+    {
+      "type": "Label",
+      "label": "$webhub.gui.keyboard.warning2",
+      "color": "red",
+      "visible": "showWarning"
+    },
+    {
+      "type": "Label",
+      "label": "$webhub.gui.keyboard.warning3",
+      "color": "red",
+      "visible": "showWarning"
+    },
+    {
+      "type": "Button",
+      "name": "btnOk",
+      "label": "$webhub.gui.keyboard.gotcha",
+      "visible": "showWarning",
+      "disabled": "1 - showWarning"
+    }
+  ]
+}
